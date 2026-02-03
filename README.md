@@ -1,4 +1,4 @@
-﻿# job-import
+﻿# Job Import System
 
 Scalable job feed importer that fetches external XML feeds hourly, normalizes them, queues jobs for background processing, and upserts into MongoDB with detailed import history.
 
@@ -51,29 +51,23 @@ cp .env.local.example .env.local
 npm run dev
 ```
 
-The Admin UI runs at `http://localhost:3000` and expects the API at `http://localhost:4000` by default.
+The Admin UI runs at `http://localhost:3000` and expects the API at `http://localhost:4000` by default. If you deploy, set `NEXT_PUBLIC_API_BASE_URL` without a trailing slash.
 
 ## Environment variables
 
 Server (`server/.env`):
 
-- `PORT` - API port (default 4000)
-- `MONGO_URI` - MongoDB connection string
-- `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` / `REDIS_DB` - Redis connection
+- `REDIS_HOST` - Redis host
+- `REDIS_PORT` - Redis port
 - `REDIS_USERNAME` - Redis username (defaults to `default`)
+- `REDIS_PASSWORD` - Redis password
 - `REDIS_TLS` - set to `true` for Redis Cloud / TLS endpoints
-- `REDIS_PREFIX` - BullMQ key prefix
-- `JOB_BATCH_SIZE` - batch size for queue inserts
-- `QUEUE_CONCURRENCY` - worker concurrency per process
-- `JOB_RETRY_ATTEMPTS` - retries per job
-- `JOB_RETRY_BACKOFF_MS` - initial backoff delay (exponential)
-- `STORE_RAW_FEED` - store raw XML + JSON for debugging
-- `CLIENT_URL` - CORS allowlist
-- `CRON_ENABLED` - enable/disable hourly cron
+- `MONGO_URI` - MongoDB connection string
+- `CLIENT_URL` - CORS allowlist, supports multiple origins separated by commas
 
 Client (`client/.env.local`):
 
-- `NEXT_PUBLIC_API_BASE_URL` - base URL for the API
+- `NEXT_PUBLIC_API_BASE_URL` - base URL for the API (no trailing slash)
 
 ## Running the system
 
@@ -109,11 +103,27 @@ Client (`client/.env.local`):
 
 ## Docker (optional)
 
-A minimal `docker-compose.yml` is included for Redis + MongoDB.
+A minimal `docker-compose.yml` is included for Redis + MongoDB (development).
 
 ```
 docker compose up -d
 ```
+
+Then set:
+
+```
+MONGO_URI=mongodb://localhost:27017/job-import
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_TLS=false
+```
+
+## Deployment notes (quick)
+
+- API/worker can run as separate processes or services.
+- Set `CLIENT_URL` to your frontend domain(s), comma-separated.
+- For Redis Cloud, set `REDIS_TLS=true` and use the TLS port.
+- Vercel env: `NEXT_PUBLIC_API_BASE_URL=https://<your-backend-domain>`
 
 ## Documentation
 
