@@ -11,6 +11,23 @@ services:
     image: redis:7
     ports:
       - '6379:6379'
+  server:
+    build:
+      context: ./server
+    environment:
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/job_importer
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_USERNAME: default
+      REDIS_PASSWORD: ""
+      REDIS_TLS: "false"
+      CLIENT_URL: http://localhost:3000
+    depends_on:
+      - mongo
+      - redis
+    ports:
+      - '4000:4000'
 
 volumes:
   mongo_data:
