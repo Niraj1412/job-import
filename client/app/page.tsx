@@ -22,7 +22,8 @@ interface ListResponse {
   totalPages: number;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
+const API_BASE_RAW = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
+const API_BASE = API_BASE_RAW.replace(/\/+$/, '');
 
 export default function HomePage() {
   const [data, setData] = useState<ListResponse | null>(null);
